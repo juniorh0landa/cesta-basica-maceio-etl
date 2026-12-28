@@ -24,7 +24,10 @@ flowchart LR
 - [x] **Camada Silver** (`src/cesta_etl/silver/nlp_cleaner.py` + `src/cesta_etl/silver/pipeline.py`)
   - Tokenização sem *stopwords* (`de`, `da`, `do`, `com`, etc.), descarte de embalagens coletivas (`CX`, `FD`, `FDO*`) e extração de gramatura/volume (`200g`, `250g`, `900ml`, `1L`).
   - Clusterização 1D em `log1p(preco_padronizado)` + *scoring* semântico para eliminar derivados/ruídos (`molho de tomate`, `osso do patinho`, `margarina`, `kit feijoada`) e corte robusto de outliers via **IQR**.
-- [ ] **Camada Gold** *(próxima etapa)*: agregações mensais em DuckDB/SQL (mínimo, mediana, máximo, intervalo de confiança e comparação com DIEESE).
+- [x] **Camada Gold** (`src/cesta_etl/gold/aggregate_duckdb.py`)
+  - Filtro legal do **Decreto-Lei nº 399/1938 — Região 2** (exclui Batata `consumo_mensal = 0.0`).
+  - Agregações mensais em **DuckDB/SQL** (`gold_itens_mensal.parquet` e `gold_cesta_mensal.parquet`) com mínimo, mediana, média, máximo e **IC 95%**.
+  - Base espacial georreferenciada por estabelecimento/bairro (`gold_espacial_krigagem.parquet`, com filtro de coordenadas válidas em Maceió) pronta para **Krigagem** em [`cesta-basica-maceio-analytics`](https://github.com/juniorh0landa/cesta-basica-maceio-analytics).
 
 ## Estrutura do Projeto
 
