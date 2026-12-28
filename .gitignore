@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.ruff_cache/
+data/bronze/*.parquet
+data/silver/*.parquet
+data/gold/*.parquet
+*.duckdb
+*.duckdb.wal
+.DS_Store
+Thumbs.db
