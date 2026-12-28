@@ -66,7 +66,7 @@ SILVER_SEMANTIC_RULES: dict[int, SilverSemanticRule] = {
     12: SilverSemanticRule(("coxao", "duro", "cha"), ("osso", "charque", "linguica", "hamburguer", "almondega")),
     13: SilverSemanticRule(("patinho", "carne", "bovina", "bife"), ("osso", "mocoto", "charque", "hamburguer", "almondega")),
     14: SilverSemanticRule(("leite", "integral", "uht"), ("condensado", "creme", "po", "coco", "soja", "aveia", "zero", "desnatado")),
-    15: SilverSemanticRule(("feijao", "carioca", "preto"), ("feijoada", "kit", "refeicao", "confeito", "chocolate", "energy", "dux", "pronto")),
+    15: SilverSemanticRule(("feijao", "carioca", "preto"), ("feijoada", "kit", "refeicao", "confeito", "chocolate", "choc", "confeitei", "confeiteiro", "energy", "dux", "pronto")),
 }
 
 BRONZE_COLUMNS: tuple[str, ...] = (

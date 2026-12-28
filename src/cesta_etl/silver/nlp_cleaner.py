@@ -47,7 +47,7 @@ _KG_UNIT_PREFIXES: tuple[str, ...] = ("KG", "KILO", "QUILO")
 _LITER_UNIT_PREFIXES: tuple[str, ...] = ("L", "LT", "LITRO")
 _UNIT_PREFIXES: tuple[str, ...] = ("UN", "PC", "PCT", "PTE", "LA", "SH", "SACHE", "BD", "EMB")
 
-_QTY_PATTERN = re.compile(r"\b(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|l|lt)\b")
+_QTY_PATTERN = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|l|lt)\b")
 
 
 def normalize_text(text: str | None) -> str:

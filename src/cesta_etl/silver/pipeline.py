@@ -102,14 +102,16 @@ def clean_item_records(df_item: pd.DataFrame, spec: BasketProductSpec) -> tuple[
         return work, SilverItemStats(spec.id_produto_cesta, spec.subproduto, raw_count, 0, 0, 0, 0.0)
 
     # Quando vendido em KG/L na nota, a referência é 1.0 unidade; quando em UN/PC, extrai gramatura da descrição.
-    work["qtd_normalizada"] = [
+    work["peso_extraido"] = [
         1.0
         if um == spec.unidade
         else extract_pack_quantity(desc, spec.medida_padrao, spec.unidade)
         for um, desc in zip(work["unidade_padrao"], work["produto.descricao"], strict=False)
     ]
+    work["unidade_referencia"] = spec.unidade
+    work["qtd_normalizada"] = work["peso_extraido"]
     work["preco_padronizado"] = (
-        work["produto.venda.valorVenda"].astype(float) / work["qtd_normalizada"].astype(float)
+        work["produto.venda.valorVenda"].astype(float) / work["peso_extraido"].astype(float)
     ) * spec.medida_padrao
     work["tokens_nlp"] = work["produto.descricao"].map(tokenize_without_stopwords)
 
@@ -121,7 +123,9 @@ def clean_item_records(df_item: pd.DataFrame, spec: BasketProductSpec) -> tuple[
     if (~has_neg).any():
         work = work[~has_neg].copy()
 
-    # Passo 2: clusterização 1D por log-preço para separar subgrupos de preço e eleger o cluster aderente
+    # Passo 2: clusterização 1D por log-preço; só descarta um cluster se ele for ruído semântico
+    # (score < 0 ou sem tokens positivos enquanto o outro tem score positivo).
+    # Se ambos os clusters são válidos (ex.: leite popular + leite premium), mantém ambos!
     if len(work) >= 6:
         log_prices = np.log1p(work["preco_padronizado"].to_numpy(dtype=float))
         if float(np.std(log_prices)) > 0.15:
@@ -132,9 +136,13 @@ def clean_item_records(df_item: pd.DataFrame, spec: BasketProductSpec) -> tuple[
             if len(c0) > 0 and len(c1) > 0:
                 s0 = _semantic_score(c0["tokens_nlp"], rule)
                 s1 = _semantic_score(c1["tokens_nlp"], rule)
-                # Empate semântico favorece o cluster com maior suporte de registros
-                winner = 0 if (s0 > s1 or (np.isclose(s0, s1) and len(c0) >= len(c1))) else 1
-                work = work[work["_cluster"] == winner].copy()
+                if s0 < 0 <= s1:
+                    work = c1.copy()
+                elif s1 < 0 <= s0:
+                    work = c0.copy()
+                elif (s0 == 0.0 and s1 > 0.3) or (s1 == 0.0 and s0 > 0.3):
+                    winner = 0 if s0 > s1 else 1
+                    work = work[work["_cluster"] == winner].copy()
             work = work.drop(columns=["_cluster"], errors="ignore")
 
     after_cluster = len(work)
