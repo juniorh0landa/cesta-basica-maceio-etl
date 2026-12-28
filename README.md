@@ -21,7 +21,9 @@ flowchart LR
   - Persistência padronizada em **Apache Parquet** com exatamente 23 colunas canônicas (`BRONZE_COLUMNS`).
   - Amostra offline estratificada em `data/sample/bronze_sample.parquet` (217 registros reais anonimizados de Maceió).
   - Orquestração pronta para **Apache Airflow** (`dag_ingestao_sefaz.py`) e execução via **Docker** (`Dockerfile`, `docker-compose.yml`).
-- [ ] **Camada Silver** *(próxima etapa)*: tokenização/remoção de stopwords, clusterização por valor para eliminação de derivados/ruídos (ex.: molho de tomate vs. tomate, osso vs. carne), normalização de unidades e remoção de outliers.
+- [x] **Camada Silver** (`src/cesta_etl/silver/nlp_cleaner.py` + `src/cesta_etl/silver/pipeline.py`)
+  - Tokenização sem *stopwords* (`de`, `da`, `do`, `com`, etc.), descarte de embalagens coletivas (`CX`, `FD`, `FDO*`) e extração de gramatura/volume (`200g`, `250g`, `900ml`, `1L`).
+  - Clusterização 1D em `log1p(preco_padronizado)` + *scoring* semântico para eliminar derivados/ruídos (`molho de tomate`, `osso do patinho`, `margarina`, `kit feijoada`) e corte robusto de outliers via **IQR**.
 - [ ] **Camada Gold** *(próxima etapa)*: agregações mensais em DuckDB/SQL (mínimo, mediana, máximo, intervalo de confiança e comparação com DIEESE).
 
 ## Estrutura do Projeto
