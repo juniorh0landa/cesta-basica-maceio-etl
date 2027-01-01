@@ -4,13 +4,21 @@ Pipeline de Engenharia de Dados em Python, DuckDB e SQL para ingestão, padroniz
 
 > Repositório público e reprodutível (sem credenciais de produção) integrado ao projeto analítico [`cesta-basica-maceio-analytics`](https://github.com/juniorh0landa/cesta-basica-maceio-analytics).
 
+## Resumo do Projeto (Portfólio)
+
+- **Contexto:** Construção de um pipeline de dados públicos para acompanhar o custo real da Cesta Básica em Maceió/AL a partir de notas fiscais eletrônicas (API Economiza Alagoas / SEFAZ-AL).
+- **Problema resolvido:** Dados brutos de NFC-e trazem descrições heterogêneas, embalagens coletivas e itens derivados/ruído; o pipeline automatiza ingestão, padronização de unidades, filtragem semântica por NLP, clusterização de preços e consolidação legal (Decreto-Lei nº 399/1938 — Região 2).
+- **Tecnologias utilizadas:** Python 3.12, Pandas, PyArrow (Parquet), DuckDB, SQL, Pydantic, Apache Airflow, Docker, `uv`, `pytest` e `ruff`.
+- **Participação na solução:** Idealização da arquitetura Medalhão, implementação completa das camadas Bronze, Silver e Gold, modelagem do catálogo legal, escrita da DAG no Airflow e suíte de testes unitários.
+- **Resultados obtidos:** Pipeline reprodutível em 3 camadas com amostra estratificada offline (217 registros reais), remoção automática de outliers via IQR, séries mensais com intervalo de confiança (IC 95%) e base georreferenciada pronta para análise espacial.
+
 ## Arquitetura Medalhão
 
 ```mermaid
 flowchart LR
     API["API SEFAZ-AL<br/>(Economiza Alagoas, IBGE 2704302)"] --> B["Camada Bronze<br/>(Parquet bruto, 23 colunas)"]
-    B --> S["Camada Silver (em construção)<br/>(NLP stopwords + clusterização por preço + unidades + outliers)"]
-    S --> G["Camada Gold (em construção)<br/>(DuckDB / SQL: métricas mensais e IC)"]
+    B --> S["Camada Silver<br/>(NLP stopwords + clusterização por preço + unidades + outliers)"]
+    S --> G["Camada Gold<br/>(DuckDB / SQL: métricas mensais e IC)"]
 ```
 
 ## Status das Camadas
@@ -40,10 +48,17 @@ cesta-basica-maceio-etl/
 │       └── bronze_sample.parquet  # Amostra offline (217 linhas, 23 colunas)
 ├── src/cesta_etl/
 │   ├── config.py                  # Catálogo Decreto-Lei 399/1938 e schema Bronze
-│   └── bronze/
-│       └── ingest_sefaz.py        # Extração paginada, normalização e Parquet
+│   ├── bronze/
+│   │   └── ingest_sefaz.py        # Extração paginada, normalização e Parquet
+│   ├── silver/
+│   │   ├── nlp_cleaner.py         # Tokenização, gramatura, clusterização e ruído
+│   │   └── pipeline.py            # Padronização e corte de outliers (IQR)
+│   └── gold/
+│       └── aggregate_duckdb.py    # Agregações DuckDB/SQL, IC 95% e base espacial
 ├── tests/
-│   └── test_bronze.py             # Testes unitários (pytest)
+│   ├── test_bronze.py             # Testes unitários Bronze (pytest)
+│   ├── test_silver.py             # Testes unitários Silver (pytest)
+│   └── test_gold.py               # Testes unitários Gold (pytest)
 ├── .env.example                   # Variáveis de ambiente (sem segredos)
 ├── Dockerfile
 ├── docker-compose.yml
